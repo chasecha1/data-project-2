@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: bitcoin-tracker
+  namespace: default
+spec:
+  schedule: "0 * * * *"       # runs once per hour
+  concurrencyPolicy: Forbid   # skip a run if the previous one is still going
+  successfulJobsHistoryLimit: 10
+  failedJobsHistoryLimit: 10
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: bitcoin-tracker
+              image: ghcr.io/chasecha1/bitcoin-tracker:latest
+              imagePullPolicy: Always
+              env:
+                - name: DYNAMODB_TABLE
+                  value: "bitcoin-tracking"
+
+                - name: S3_BUCKET
+                  value: "bitcoin-tracking-bucket"
+
+                - name: AWS_REGION
+                  value: "us-east-1"
+
+                - name: VS_CURRENCY
+                  value: "usd"
